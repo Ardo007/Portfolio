@@ -1,4 +1,5 @@
 import { memo, useRef } from 'react'
+import { useLocation } from 'react-router'
 import {
   type Box,
   createSeeds,
@@ -24,10 +25,7 @@ const boxOf = (el: Element): Box => {
 
 function measure(scene: Scene) {
   scene.box = boxOf(scene.stage)
-  scene.nodePoints = scene.nodes.map((node) => {
-    const r = node.getBoundingClientRect()
-    return { x: r.x, y: r.y }
-  })
+  scene.nodeBoxes = scene.nodes.map(boxOf)
 }
 
 function findScenes(): Scene[] {
@@ -38,7 +36,7 @@ function findScenes(): Scene[] {
     stage: section.querySelector<HTMLElement>('[data-stage]') ?? section,
     nodes: Array.from(section.querySelectorAll<HTMLElement>('[data-node]')),
     box: { x: 0, y: 0, w: 0, h: 0 },
-    nodePoints: [],
+    nodeBoxes: [],
     slots: new Float32Array(0),
   }))
 }
@@ -48,7 +46,8 @@ function findScenes(): Scene[] {
  * so Contact waits until the awards have been read.
  */
 function arrivalRange(kind: SceneKind) {
-  if (kind === 'line') return { start: 'top 95%', end: 'top 45%' }
+  if (kind === 'frames') return { start: 'top 92%', end: 'top 35%' }
+  if (kind === 'line') return { start: 'top 72%', end: 'top 32%' }
   if (kind === 'links') return { start: 'top 50%', end: 'top 5%' }
   return { start: 'top 92%', end: 'top 22%' }
 }
@@ -131,11 +130,14 @@ function start(canvas: HTMLCanvasElement, still: boolean) {
       drawStill()
     }
     onResize()
-    void document.fonts.ready.then(onResize)
+    let active = true
+    void document.fonts.ready.then(() => active && onResize())
     window.addEventListener('scroll', drawStill, { passive: true })
     window.addEventListener('resize', onResize)
     ScrollTrigger.addEventListener('refresh', onResize)
     return () => {
+      active = false
+      context.clearRect(0, 0, width, height)
       window.removeEventListener('scroll', drawStill)
       window.removeEventListener('resize', onResize)
       ScrollTrigger.removeEventListener('refresh', onResize)
@@ -215,11 +217,14 @@ function start(canvas: HTMLCanvasElement, still: boolean) {
   }
 
   layout()
-  void document.fonts.ready.then(layout)
+  let active = true
+  void document.fonts.ready.then(() => active && layout())
   ScrollTrigger.addEventListener('refresh', layout)
   window.addEventListener('resize', layout)
   gsap.ticker.add(frame)
   return () => {
+    active = false
+    context.clearRect(0, 0, width, height)
     gsap.ticker.remove(frame)
     window.removeEventListener('resize', layout)
     ScrollTrigger.removeEventListener('refresh', layout)
@@ -232,7 +237,9 @@ function start(canvas: HTMLCanvasElement, still: boolean) {
  */
 export const ParticleField = memo(function ParticleField() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const { pathname } = useLocation()
 
+  // Starts afresh on each page. Leaving a page removes its triggers and listeners.
   useGSAP(() => {
     const media = gsap.matchMedia()
     media.add(
@@ -241,7 +248,8 @@ export const ParticleField = memo(function ParticleField() {
         if (canvas.current) return start(canvas.current, Boolean(conditions?.still))
       },
     )
-  })
+    return () => media.revert()
+  }, { dependencies: [pathname], revertOnUpdate: true })
 
   return (
     <canvas

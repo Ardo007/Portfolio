@@ -1,4 +1,4 @@
-/** Which particle formation a project's full-screen moment uses. */
+/** Which scroll animation "How it works" uses on a project's page. */
 export type ProjectVisual = 'waveform' | 'pipeline'
 
 export interface ProjectStep {
@@ -9,20 +9,28 @@ export interface ProjectStep {
 }
 
 export interface Project {
-  /** Used as the anchor (#id), so keep it lowercase with no spaces. */
+  /** The page address, /projects/<id>, so keep it lowercase with no spaces. */
   id: string
   name: string
-  navLabel: string
-  tagline: string
+  /** One line for the card and the top of the page. 15 words at most. */
+  summary: string
+  picture: {
+    /** File name inside public/. */
+    file: string
+    alt: string
+  }
   problem: string
   steps: ProjectStep[]
   /** An honest limitation or caveat. */
   note?: string
   role: string
   team: string
+  challenges: { title: string; challenge: string; learned: string }[]
+  award?: { text: string; href: string }
   stack: string[]
   repo: string
-  visual: ProjectVisual
+  /** Leave out to show the steps as a plain list. */
+  visual?: ProjectVisual
 }
 
 export interface Award {

@@ -3,7 +3,7 @@
  * the particle, the scroll progress and time, so scrolling back up plays the
  * same motion in reverse.
  */
-export type SceneKind = 'noise' | 'waveform' | 'pipeline' | 'line' | 'links'
+export type SceneKind = 'noise' | 'frames' | 'waveform' | 'pipeline' | 'line' | 'links'
 
 export interface Box {
   x: number
@@ -28,7 +28,8 @@ export interface Scene {
   nodes: HTMLElement[]
   /** Stage position for the current frame, in viewport pixels. */
   box: Box
-  nodePoints: { x: number; y: number }[]
+  /** Positions of the elements marked data-node: project cards or contact links. */
+  nodeBoxes: Box[]
   /** Precomputed per-particle layout, rebuilt on resize. */
   slots: Float32Array
 }
@@ -100,6 +101,41 @@ function noise(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
   dot.w = dot.h = 1.5 + s.d[i] * s.d[i] * 3.5
   dot.alpha = slots[i * 3 + 2] * (0.25 + s.c[i] * 0.6)
   dot.hot = s.d[i] > 0.975 ? 1 : 0
+}
+
+/* ---------- Frames: packets circling the outline of each project card ---------- */
+
+function frames(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
+  const { nodeBoxes } = scene
+  const card = nodeBoxes[i % Math.max(1, nodeBoxes.length)]
+  if (!card) return line(i, s, scene, dot)
+  const gap = 9 + (s.c[i] - 0.5) * 7
+  const x = card.x - gap
+  const y = card.y - gap
+  const w = card.w + gap * 2
+  const h = card.h + gap * 2
+  let along = ((s.a[i] + t * (0.008 + s.b[i] * 0.01)) % 1) * 2 * (w + h)
+  let vertical = false
+  if (along < w) {
+    dot.x = x + along
+    dot.y = y
+  } else if ((along -= w) < h) {
+    dot.x = x + w
+    dot.y = y + along
+    vertical = true
+  } else if ((along -= h) < w) {
+    dot.x = x + w - along
+    dot.y = y + h
+  } else {
+    dot.x = x
+    dot.y = y + h - (along - w)
+    vertical = true
+  }
+  const length = 3 + s.b[i] * 4
+  dot.w = vertical ? 2 : length
+  dot.h = vertical ? length : 2
+  dot.hot = s.d[i] > 0.95 ? 1 : 0
+  dot.alpha = dot.hot ? 1 : 0.3 + s.d[i] * 0.5
 }
 
 /* ---------- Waveform: a voice, scanned from left to right ---------- */
@@ -194,8 +230,8 @@ function line(i: number, s: Seeds, scene: Scene, dot: Dot) {
 /* ---------- Links: streams that end at each contact link ---------- */
 
 function links(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
-  const { box, nodePoints } = scene
-  const node = nodePoints[i % Math.max(1, nodePoints.length)]
+  const { box, nodeBoxes } = scene
+  const node = nodeBoxes[i % Math.max(1, nodeBoxes.length)]
   if (!node) return line(i, s, scene, dot)
   const u = (s.a[i] + t * (0.03 + s.b[i] * 0.03)) % 1
   const across = box.w > 1 && node.x > box.x + box.w * 0.5
@@ -240,6 +276,8 @@ export function place(
   switch (scene.kind) {
     case 'noise':
       return noise(i, seeds, scene, time, dot)
+    case 'frames':
+      return frames(i, seeds, scene, time, dot)
     case 'waveform':
       return waveform(i, scene, progress, time, dot)
     case 'pipeline':

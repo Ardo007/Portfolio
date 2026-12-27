@@ -1,6 +1,6 @@
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { profile, resumeUrl } from '@/data/profile'
-import { projects } from '@/data/projects'
 
 export function Intro() {
   return (
@@ -23,7 +23,7 @@ export function Intro() {
         <p className="mt-4 text-base leading-relaxed text-mist lg:text-lg">{profile.bio}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>
-            <a href={`#${projects[0]?.id ?? 'contact'}`}>View projects</a>
+            <Link to="/#projects">View projects</Link>
           </Button>
           <Button asChild variant="outline">
             <a href={resumeUrl} target="_blank" rel="noreferrer">

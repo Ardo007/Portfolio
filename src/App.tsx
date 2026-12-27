@@ -1,12 +1,12 @@
+import { Route, Routes } from 'react-router'
 import { Nav } from '@/components/Nav'
+import { PageEffects } from '@/components/PageEffects'
 import { ParticleField } from '@/components/ParticleField'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { projects } from '@/data/projects'
-import { Awards } from '@/sections/Awards'
-import { Contact } from '@/sections/Contact'
-import { Intro } from '@/sections/Intro'
-import { ProjectSection } from '@/sections/ProjectSection'
+import { HomePage } from '@/pages/HomePage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { ProjectPage } from '@/pages/ProjectPage'
 
 export function App() {
   return (
@@ -19,15 +19,15 @@ export function App() {
       </a>
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Intro />
-        {projects.map((project) => (
-          <ProjectSection key={project.id} project={project} />
-        ))}
-        <Awards />
-        <Contact />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </main>
-      {/* Mounted last, so its scroll triggers are measured after the sections'. */}
+      {/* After the page, so scroll triggers are measured in page order. */}
       <ParticleField />
+      <PageEffects />
       <Toaster />
     </TooltipProvider>
   )
