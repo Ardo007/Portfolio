@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/* Archivo with its width axis. Latin subset only, so one file is downloaded. */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+}
+
+@theme {
+  /* Palette. Yellow (signal) is reserved for things detected or clickable. */
+  --color-ink: #111a2b;
+  --color-ink-raised: #1a263b;
+  --color-rule: #33435e;
+  --color-paper: #e9edf2;
+  --color-mist: #9fadc0;
+  --color-signal: #ffd400;
+
+  /* shadcn/ui names, mapped onto the palette */
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-paper);
+  --color-primary: var(--color-signal);
+  --color-primary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-mist);
+  --color-border: var(--color-rule);
+  --color-ring: var(--color-signal);
+
+  --font-sans: 'Archivo Variable', 'Arial', sans-serif;
+
+  --text-name: clamp(2.6rem, 9.4vw, 9rem);
+  --text-name--line-height: 0.9;
+  --text-title: clamp(2.1rem, 4.6vw, 4.25rem);
+  --text-title--line-height: 1;
+  --text-lede: clamp(1.25rem, 1.7vw, 1.6rem);
+  --text-lede--line-height: 1.35;
+
+  --spacing-nav: 3.5rem;
+  --spacing-gutter: clamp(1.25rem, 5vw, 5rem);
+  --spacing-band: 34svh;
+
+  --radius-control: 3px;
+
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes sheet-in {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+}
+
+@utility wide {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--spacing-nav);
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+}
