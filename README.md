@@ -10,7 +10,7 @@ Needs Node 24 or newer.
 npm install
 npm run dev       # local development
 npm run build     # type-check, build and prerender into dist/
-npm run preview   # serve the finished build at http://localhost:4173/Portfolio/
+npm run preview   # serve the finished build at http://localhost:4173/
 ```
 
 ## Edit the content
@@ -61,4 +61,4 @@ The network and "How it works" each have a pause button. With `prefers-reduced-m
 
 `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`. In the repository, set **Settings > Pages > Source** to **GitHub Actions** once.
 
-The site is served from `/Portfolio/`. If the repository is renamed, change `base` in `vite.config.ts` and the full URLs in `index.html`.
+The site is served from [ardashes.org](https://ardashes.org/), set under **Settings > Pages > Custom domain**, with its DNS records at Cloudflare. To change the domain, also update `SITE` in `src/data/page-meta.ts` and the full URLs in `index.html`.

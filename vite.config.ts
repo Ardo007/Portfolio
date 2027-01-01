@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  // Must match the GitHub repository name, because Pages serves the site from /<repo>/.
-  base: '/Portfolio/',
+  // The site has its own domain, so it is served from the root.
+  base: '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

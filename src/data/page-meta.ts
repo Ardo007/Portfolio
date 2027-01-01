@@ -1,7 +1,7 @@
 import { profile } from './profile'
 import { projects } from './projects'
 
-const SITE = 'https://ardo007.github.io'
+const SITE = 'https://ardashes.org'
 
 export interface PageMeta {
   title: string
