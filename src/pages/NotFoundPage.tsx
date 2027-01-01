@@ -3,11 +3,11 @@ import { Button } from '@/components/ui/button'
 
 export function NotFoundPage() {
   return (
-    <section className="flex min-h-svh flex-col items-start justify-center px-gutter">
-      <h1 className="text-title wide">Page not found</h1>
-      <p className="mt-5 text-lede text-mist">There is nothing at this address.</p>
-      <Button asChild className="mt-8">
-        <Link to="/#projects">See my projects</Link>
+    <section className="panel px-gutter py-16">
+      <h1 className="display text-title">Page not found</h1>
+      <p className="mt-3 text-lg text-soft">There is nothing at this address.</p>
+      <Button asChild className="mt-6">
+        <Link to="/#projects">View projects</Link>
       </Button>
     </section>
   )

@@ -17,48 +17,29 @@ export function Contact() {
   return (
     <section
       id="contact"
-      data-scene="links"
       aria-labelledby="contact-title"
-      className="flex min-h-svh flex-col justify-center px-gutter pt-nav pb-16 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,5fr)] lg:content-center lg:items-center"
+      className="panel zoom px-gutter py-6"
     >
-      <div>
-        <h2 id="contact-title" className="text-title wide">
-          Contact
-        </h2>
-        <p className="mt-6 max-w-[26rem] text-lede font-semibold">{profile.availability}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild>
-            <a href={resumeUrl} target="_blank" rel="noreferrer">
-              View resume
-            </a>
-          </Button>
-          <Button asChild variant="outline">
-            <a href={resumeUrl} download={profile.resumeFile}>
-              Download resume
-            </a>
-          </Button>
-        </div>
-      </div>
-      <div data-stage aria-hidden className="h-16 lg:h-[50svh]" />
-      <ul className="pl-8 lg:pl-0">
+      <h2 id="contact-title" className="display text-heading">
+        Contact
+      </h2>
+      <p className="mt-4 text-lg leading-normal">{profile.availability}</p>
+      <ul className="mt-4">
         {contactLinks.map((link) => (
-          <li key={link.label} className="relative flex items-center border-b border-rule">
-            <span data-node aria-hidden className="absolute top-1/2 -left-4 size-0" />
+          <li key={link.label} className="relative flex items-center border-t border-border">
             <a
               href={link.href}
               {...(link.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
-              className="group min-w-0 flex-1 py-5 lg:py-7"
+              className="grid min-w-0 flex-1 grid-cols-[5.5rem_1fr] py-3 underline-offset-4 hover:underline"
             >
-              <span className="block text-2xl font-bold group-hover:text-signal lg:text-3xl">
-                {link.label}
-              </span>
-              <span className="mt-1 block truncate text-base text-mist">{link.text}</span>
+              <span className="text-soft">{link.label}</span>
+              <span className="truncate font-semibold">{link.text}</span>
             </a>
             {link.copy && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon"
                     aria-label="Copy email address"
                     onClick={() => void copy(link.copy ?? '')}
@@ -72,6 +53,18 @@ export function Contact() {
           </li>
         ))}
       </ul>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button asChild>
+          <a href={resumeUrl} target="_blank" rel="noreferrer">
+            View resume
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <a href={resumeUrl} download={profile.resumeFile}>
+            Download resume
+          </a>
+        </Button>
+      </div>
     </section>
   )
 }

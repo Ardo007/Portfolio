@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 import { projectMeta } from '@/data/page-meta'
-import { ScrollTrigger } from '@/lib/gsap'
 
 const STORE = 'scroll-positions'
 
@@ -64,7 +63,6 @@ export function PageEffects() {
       focus?.setAttribute('tabindex', '-1')
       focus?.focus({ preventScroll: true })
     }
-    if (!firstLoad && !samePage) ScrollTrigger.refresh()
 
     const remember = () => {
       positions.current[key] = window.scrollY

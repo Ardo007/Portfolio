@@ -17,11 +17,11 @@ function SheetContent({
 }: ComponentProps<typeof SheetPrimitive.Content>) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/80" />
+      <SheetPrimitive.Overlay className="fixed inset-0 z-40 bg-night/80" />
       <SheetPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          'fixed inset-x-0 top-0 z-50 border-b border-border bg-ink-raised motion-safe:animate-sheet-in',
+          'fixed inset-x-0 top-0 z-50 border-b border-border bg-raised motion-safe:animate-sheet-in',
           className,
         )}
         {...props}

@@ -1,4 +1,4 @@
-/** Which scroll animation "How it works" uses on a project's page. */
+/** Which animation "How it works" uses on a project's page. */
 export type ProjectVisual = 'waveform' | 'pipeline'
 
 export interface ProjectStep {

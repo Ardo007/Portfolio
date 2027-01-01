@@ -7,9 +7,9 @@ import sharp from 'sharp'
 import { projects } from '../src/data/projects.ts'
 
 const WIDTHS = [480, 960, 1600]
-const INK = '#111a2b'
-const RAISED = '#1a263b'
-const SIGNAL = '#ffd400'
+// Match --color-night and --color-chalk in src/index.css.
+const NIGHT = '#000000'
+const CHALK = '#e9e8e4'
 
 const pub = new URL('../public/', import.meta.url)
 const out = new URL('generated/', pub)
@@ -34,9 +34,9 @@ for (const { id, picture } of projects) {
     ? await source.clone().resize({ width: 470 }).extract({ left: 0, top: 0, width: 470, height: 560 }).toBuffer()
     : await source.clone().resize({ width: 1040, height: 510, fit: 'inside' }).toBuffer()
   const size = await sharp(shot).metadata()
-  const card = await sharp({ create: { width: 1200, height: 630, channels: 3, background: tall ? RAISED : INK } })
+  const card = await sharp({ create: { width: 1200, height: 630, channels: 3, background: NIGHT } })
     .composite([
-      { input: { create: { width: 1200, height: 10, channels: 3, background: SIGNAL } }, top: 0, left: 0 },
+      { input: { create: { width: 1200, height: 10, channels: 3, background: CHALK } }, top: 0, left: 0 },
       {
         input: shot,
         left: Math.round((1200 - size.width) / 2),

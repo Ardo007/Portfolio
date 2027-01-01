@@ -4,13 +4,13 @@ import { Toaster as Sonner } from 'sonner'
 function Toaster() {
   return (
     <Sonner
-      theme="dark"
+      theme="light"
       position="bottom-center"
       style={
         {
-          '--normal-bg': 'var(--color-paper)',
-          '--normal-text': 'var(--color-ink)',
-          '--normal-border': 'var(--color-paper)',
+          '--normal-bg': 'var(--color-chalk)',
+          '--normal-text': 'var(--color-night)',
+          '--normal-border': 'var(--color-chalk)',
           '--border-radius': 'var(--radius-control)',
           fontFamily: 'var(--font-sans)',
         } as CSSProperties

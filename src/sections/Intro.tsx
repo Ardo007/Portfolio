@@ -1,36 +1,31 @@
 import { Link } from 'react-router'
+import { NameNetwork } from '@/components/NameNetwork'
 import { Button } from '@/components/ui/button'
 import { profile, resumeUrl } from '@/data/profile'
 
 export function Intro() {
   return (
-    <section
-      id="intro"
-      data-scene="noise"
-      aria-labelledby="intro-title"
-      className="relative flex min-h-svh flex-col justify-end px-gutter pt-[calc(var(--spacing-nav)+14svh)] pb-[8svh]"
-    >
-      <h1 id="intro-title" className="text-name wide">
-        <span data-avoid className="block w-fit">
-          {profile.firstName}
-        </span>{' '}
-        <span data-avoid className="block w-fit">
-          {profile.lastName}
-        </span>
-      </h1>
-      <div data-avoid className="mt-8 max-w-[38rem] lg:mt-10">
-        <p className="text-lede font-semibold">{profile.headline}</p>
-        <p className="mt-4 text-base leading-relaxed text-mist lg:text-lg">{profile.bio}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild>
-            <Link to="/#projects">View projects</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <a href={resumeUrl} target="_blank" rel="noreferrer">
-              Resume
-            </a>
-          </Button>
+    <section id="intro" aria-label="Introduction" className="space-y-3 sm:space-y-4">
+      <div className="panel px-gutter pt-6 pb-5">
+        <NameNetwork />
+      </div>
+      <div className="panel zoom grid gap-6 px-gutter py-6 md:grid-cols-[5fr_6fr] md:gap-10">
+        <div>
+          <p className="display text-heading text-balance">{profile.headline}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild>
+              <Link to="/#projects">View projects</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <a href={resumeUrl} target="_blank" rel="noreferrer">
+                Resume
+              </a>
+            </Button>
+          </div>
         </div>
+        <p className="leading-relaxed text-soft">
+          {profile.statement} {profile.study}
+        </p>
       </div>
     </section>
   )

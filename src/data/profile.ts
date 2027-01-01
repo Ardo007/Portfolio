@@ -4,7 +4,9 @@ export const profile = {
   firstName: 'Ardashes',
   lastName: 'Manougian',
   headline: 'Networking and cybersecurity student in Sydney.',
-  bio: "I study a Bachelor of Computing Science at UTS, majoring in networking and cybersecurity. I build tools that pick out what doesn't belong, like tunnels hidden in DNS traffic and AI-generated voices. I also work part-time at a service station, where I troubleshoot EFTPOS terminals, barcode scanners and printers.",
+  statement:
+    "I build tools that pick out what doesn't belong, like tunnels hidden in DNS traffic and voices made by AI.",
+  study: 'I study a Bachelor of Computing Science at UTS, majoring in networking and cybersecurity.',
   availability: "I'm open to IT support and cybersecurity opportunities in Sydney.",
   /** File name inside public/. */
   resumeFile: 'Ardashes-Resume.pdf',

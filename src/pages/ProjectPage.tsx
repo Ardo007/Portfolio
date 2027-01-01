@@ -17,120 +17,130 @@ export function ProjectPage() {
   const next = projects[(index + 1) % projects.length]
   const image = projectImage(project.id)
 
+  const problem = (
+    <Block title="The problem">
+      <p>{project.problem}</p>
+    </Block>
+  )
+
   return (
-    <article key={project.id}>
-      <header
-        className={`px-gutter pt-[calc(var(--spacing-nav)+2rem)] ${image.isTall ? 'lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16' : ''}`}
+    <article key={project.id} className="space-y-3 sm:space-y-4">
+      <header className="panel px-gutter pt-3 pb-6">
+        <Link
+          to="/#projects"
+          className="inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline"
+        >
+          <ArrowLeftIcon aria-hidden className="size-5" />
+          Back to projects
+        </Link>
+        <div className="mt-1 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <div>
+            <h1 className="display text-title">{project.name}</h1>
+            <p className="mt-3 max-w-[38rem] text-lg leading-normal">{project.summary}</p>
+          </div>
+          <Button asChild>
+            <a href={project.repo} target="_blank" rel="noreferrer">
+              View on GitHub
+              <ArrowUpRightIcon aria-hidden />
+            </a>
+          </Button>
+        </div>
+      </header>
+
+      <HowItWorks key={project.id} project={project} />
+
+      {/* A tall picture fills its column alone; a wide one leaves room for text under it. */}
+      <div
+        className={`grid gap-3 sm:gap-4 ${image.isTall ? 'md:grid-cols-[19rem_1fr]' : 'md:grid-cols-2'}`}
       >
-        <div className={image.isTall ? 'lg:self-center' : ''}>
-          <Link
-            to="/#projects"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold text-mist hover:text-signal"
+        <div className="flex flex-col gap-3 sm:gap-4">
+          {/* A tall picture is black, like the page, so it sits on its box rather than filling it. */}
+          <div
+            className={`panel zoom overflow-hidden ${image.isTall ? 'mx-auto w-full max-w-[19rem] p-4' : ''}`}
           >
-            <ArrowLeftIcon aria-hidden className="size-5" />
-            Back to projects
-          </Link>
-          <h1 className="mt-6 max-w-[14ch] text-title wide text-balance">{project.name}</h1>
-          <p className="mt-5 max-w-[36rem] text-lede font-semibold">{project.summary}</p>
-          <h2 className="sr-only">Tech stack</h2>
-          <ul className="mt-7 flex max-w-[36rem] flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <li key={tech}>
-                <Badge>{tech}</Badge>
-              </li>
-            ))}
-          </ul>
+            <div className={image.isTall ? 'overflow-hidden rounded-[1.25rem]' : ''}>
+              <img
+                src={image.src}
+                srcSet={image.srcSet}
+                sizes={image.isTall ? '19rem' : '(min-width: 48rem) 32rem, 88vw'}
+                width={image.width}
+                height={image.height}
+                alt={project.picture.alt}
+                data-zoom
+                className="h-auto w-full"
+              />
+            </div>
+          </div>
+          {!image.isTall && problem}
+          <Block title="Built with">
+            <ul className="flex flex-wrap gap-2">
+              {project.stack.map((tech) => (
+                <li key={tech}>
+                  <Badge>{tech}</Badge>
+                </li>
+              ))}
+            </ul>
+          </Block>
+        </div>
+        <div className="flex flex-col gap-3 sm:gap-4">
+          {image.isTall && problem}
+          <Block title="My role">
+            <p>{project.role}</p>
+            <p className="mt-2 font-semibold text-chalk">{project.team}</p>
+          </Block>
+          <Block title="Challenges and what I learned">
+            <ul className="space-y-4">
+              {project.challenges.map((item) => (
+                <li key={item.title}>
+                  <h3 className="font-bold text-chalk">{item.title}</h3>
+                  <p className="mt-1">
+                    {item.challenge} <span className="font-semibold text-chalk">What I learned:</span>{' '}
+                    {item.learned}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Block>
           {project.award && (
-            <p className="mt-7 max-w-[36rem] text-base lg:text-lg">
+            <Block title="Award">
               <a
                 href={project.award.href}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold underline decoration-signal decoration-2 underline-offset-4 hover:text-signal"
+                className="font-semibold text-chalk underline decoration-amber decoration-2 underline-offset-4 hover:no-underline"
               >
                 {project.award.text}
               </a>
-            </p>
+            </Block>
           )}
         </div>
-        <div className="mt-10 flex justify-center rounded-control border border-rule bg-stage p-5 lg:p-8">
-          <img
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes={image.isTall ? `min(${image.width}px, 80vw)` : `min(${image.width}px, 88vw)`}
-            width={image.width}
-            height={image.height}
-            alt={project.picture.alt}
-            fetchPriority="high"
-            className={image.isTall ? 'h-auto max-h-[80svh] w-auto max-w-full' : 'h-auto max-w-full'}
-          />
-        </div>
-      </header>
+      </div>
 
-      <Block title="The problem">
-        <p>{project.problem}</p>
-      </Block>
-
-      <HowItWorks project={project} />
-
-      <Block title="My role" ruled>
-        <p>{project.role}</p>
-        <p className="mt-4 font-semibold text-paper">{project.team}</p>
-      </Block>
-
-      <Block title="Challenges and what I learned" ruled>
-        <ul className="space-y-10">
-          {project.challenges.map((item) => (
-            <li key={item.title}>
-              <h3 className="text-xl font-bold text-paper lg:text-2xl">{item.title}</h3>
-              <p className="mt-3">{item.challenge}</p>
-              <p className="mt-3">
-                <span className="font-semibold text-paper">What I learned: </span>
-                {item.learned}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Block>
-
-      <footer className="mx-gutter flex flex-col gap-10 border-t border-rule py-14 md:flex-row md:items-center md:justify-between">
-        <Button asChild>
-          <a href={project.repo} target="_blank" rel="noreferrer" className="self-start">
-            View on GitHub
-            <ArrowUpRightIcon aria-hidden />
-          </a>
-        </Button>
-        {next && next.id !== project.id && (
-          <Link to={`/projects/${next.id}`} className="group md:text-right">
-            <span className="block text-base text-mist">Next project</span>
-            <span className="mt-1 inline-flex items-center gap-2 text-2xl font-bold group-hover:text-signal">
-              {next.name}
-              <ArrowRightIcon aria-hidden className="size-6 shrink-0" />
+      {next && next.id !== project.id && (
+        <footer className="panel zoom">
+          <Link
+            to={`/projects/${next.id}`}
+            className="group flex items-center justify-between gap-4 px-gutter py-5"
+          >
+            <span>
+              <span className="block text-soft">Next project</span>
+              <span className="display mt-0.5 block text-heading underline-offset-4 group-hover:underline">
+                {next.name}
+              </span>
             </span>
+            <ArrowRightIcon aria-hidden className="size-6 shrink-0" />
           </Link>
-        )}
-      </footer>
+        </footer>
+      )}
     </article>
   )
 }
 
-function Block({
-  title,
-  ruled = false,
-  children,
-}: {
-  title: string
-  ruled?: boolean
-  children: ReactNode
-}) {
+function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section
-      className={`mx-gutter py-12 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:py-20 ${ruled ? 'border-t border-rule' : ''}`}
-    >
-      <h2 className="max-w-[14ch] text-heading font-bold">{title}</h2>
-      <div className="mt-6 max-w-[38rem] text-base leading-relaxed text-mist lg:mt-1 lg:text-lg">
-        {children}
-      </div>
+    <section className="panel zoom p-5 last:grow md:px-6">
+      <h2 className="display text-xl">{title}</h2>
+      <div className="mt-2 max-w-[40rem] leading-relaxed text-soft">{children}</div>
     </section>
   )
 }

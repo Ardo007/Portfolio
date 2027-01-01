@@ -15,19 +15,22 @@ const escape = (text) =>
 
 let template = await readFile(new URL('index.html', dist), 'utf8')
 
-// Inline the CSS and preload the font.
+// Inline the CSS and preload the fonts.
 const files = await readdir(new URL('assets/', dist))
 const cssFile = files.find((f) => f.endsWith('.css'))
-const fontFile = files.find((f) => f.endsWith('.woff2'))
-if (!cssFile || !fontFile) throw new Error('Prerender: CSS or font file missing from dist/assets')
+const fontFiles = files.filter((f) => f.endsWith('.woff2'))
+if (!cssFile || fontFiles.length === 0) throw new Error('Prerender: CSS or font file missing from dist/assets')
 const css = await readFile(new URL(`assets/${cssFile}`, dist), 'utf8')
 const [link] = template.match(/<link rel="stylesheet"[^>]*>/) ?? []
 if (!link) throw new Error('Prerender: stylesheet link not found')
-const fontUrl = link.match(/href="([^"]*)"/)[1].replace(cssFile, fontFile)
+const cssUrl = link.match(/href="([^"]*)"/)[1]
+const preloads = fontFiles.map(
+  (f) => `<link rel="preload" href="${cssUrl.replace(cssFile, f)}" as="font" type="font/woff2" crossorigin>`,
+)
 template = swap(
   template,
   link,
-  `<link rel="preload" href="${fontUrl}" as="font" type="font/woff2" crossorigin><style>${css}</style>`,
+  `${preloads.join('')}<style>${css}</style>`,
 )
 
 const setMeta = (html, attribute, name, value) =>

@@ -1,9 +1,8 @@
 /**
  * The shapes the particle stream takes. Each formation is a pure function of
- * the particle, the scroll progress and time, so scrolling back up plays the
- * same motion in reverse.
+ * the particle, the animation's progress (0 to 1) and time.
  */
-export type SceneKind = 'noise' | 'frames' | 'waveform' | 'pipeline' | 'line' | 'links'
+import type { ProjectVisual } from '@/data/types'
 
 export interface Box {
   x: number
@@ -21,15 +20,8 @@ export interface Seeds {
 }
 
 export interface Scene {
-  kind: SceneKind
-  id: string
-  section: HTMLElement
-  stage: HTMLElement
-  nodes: HTMLElement[]
-  /** Stage position for the current frame, in viewport pixels. */
+  kind: ProjectVisual
   box: Box
-  /** Positions of the elements marked data-node: project cards or contact links. */
-  nodeBoxes: Box[]
   /** Precomputed per-particle layout, rebuilt on resize. */
   slots: Float32Array
 }
@@ -40,7 +32,7 @@ export interface Dot {
   w: number
   h: number
   alpha: number
-  /** Above 0.5, the particle is drawn in the accent colour. */
+  /** Above 0.5, the particle is drawn at full strength, as something detected. */
   hot: number
 }
 
@@ -62,80 +54,6 @@ export function createSeeds(count: number): Seeds {
   }
   const fill = () => Float32Array.from({ length: count }, random)
   return { count, a: fill(), b: fill(), c: fill(), d: fill() }
-}
-
-/* ---------- Noise: loose drift that keeps clear of the text ---------- */
-
-export function layoutNoise(seeds: Seeds, box: Box, avoid: Box[], clearTop: number): Float32Array {
-  const slots = new Float32Array(seeds.count * 3)
-  const pad = 26
-  for (let i = 0; i < seeds.count; i++) {
-    let u = seeds.a[i]
-    let v = seeds.b[i]
-    let free = false
-    for (let attempt = 0; attempt < 24 && !free; attempt++) {
-      const x = box.x + u * box.w
-      const y = box.y + v * box.h
-      free =
-        y > box.y + clearTop &&
-        !avoid.some(
-          (r) => x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad,
-        )
-      if (!free) {
-        u = (u + 0.6180339887) % 1
-        v = (v + 0.7548776662) % 1
-      }
-    }
-    slots[i * 3] = u
-    slots[i * 3 + 1] = v
-    slots[i * 3 + 2] = free ? 1 : 0
-  }
-  return slots
-}
-
-function noise(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
-  const { box, slots } = scene
-  const phase = s.c[i] * 6.283
-  dot.x = box.x + slots[i * 3] * box.w + Math.sin(t * 0.35 + phase) * 12
-  dot.y = box.y + slots[i * 3 + 1] * box.h + Math.cos(t * 0.28 + phase * 1.7) * 12
-  dot.w = dot.h = 1.5 + s.d[i] * s.d[i] * 3.5
-  dot.alpha = slots[i * 3 + 2] * (0.25 + s.c[i] * 0.6)
-  dot.hot = s.d[i] > 0.975 ? 1 : 0
-}
-
-/* ---------- Frames: packets circling the outline of each project card ---------- */
-
-function frames(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
-  const { nodeBoxes } = scene
-  const card = nodeBoxes[i % Math.max(1, nodeBoxes.length)]
-  if (!card) return line(i, s, scene, dot)
-  const gap = 9 + (s.c[i] - 0.5) * 7
-  const x = card.x - gap
-  const y = card.y - gap
-  const w = card.w + gap * 2
-  const h = card.h + gap * 2
-  let along = ((s.a[i] + t * (0.008 + s.b[i] * 0.01)) % 1) * 2 * (w + h)
-  let vertical = false
-  if (along < w) {
-    dot.x = x + along
-    dot.y = y
-  } else if ((along -= w) < h) {
-    dot.x = x + w
-    dot.y = y + along
-    vertical = true
-  } else if ((along -= h) < w) {
-    dot.x = x + w - along
-    dot.y = y + h
-  } else {
-    dot.x = x
-    dot.y = y + h - (along - w)
-    vertical = true
-  }
-  const length = 3 + s.b[i] * 4
-  dot.w = vertical ? 2 : length
-  dot.h = vertical ? length : 2
-  dot.hot = s.d[i] > 0.95 ? 1 : 0
-  dot.alpha = dot.hot ? 1 : 0.3 + s.d[i] * 0.5
 }
 
 /* ---------- Waveform: a voice, scanned from left to right ---------- */
@@ -178,8 +96,8 @@ function waveform(i: number, scene: Scene, p: number, t: number, dot: Dot) {
   const inWindow = u > start && u < start + SCAN_WIDTH
   dot.x = box.x + u * box.w
   dot.y = box.y + box.h / 2 + slots[i * 2 + 1] * box.h * 0.86 * pulse
-  dot.w = clamp((box.w / 60) * 0.42, 2.5, 5)
-  dot.h = 2.5
+  dot.w = clamp((box.w / 60) * 0.6, 3, 8)
+  dot.h = 3
   dot.hot = isSynthetic(u) && u < start + SCAN_WIDTH ? 1 : 0
   dot.alpha = dot.hot || inWindow ? 1 : 0.5
 }
@@ -215,56 +133,6 @@ function pipeline(i: number, s: Seeds, scene: Scene, p: number, t: number, dot: 
     smooth(0, 0.12, stage) * (1 - smooth(reach - 0.3, reach, stage)) * (dot.hot ? 1 : 0.4 + s.b[i] * 0.35)
 }
 
-/* ---------- Line: everything at rest ---------- */
-
-function line(i: number, s: Seeds, scene: Scene, dot: Dot) {
-  const { box } = scene
-  dot.x = box.x + ((i + 0.5) / s.count) * box.w
-  dot.y = box.y + box.h / 2
-  dot.w = 3
-  dot.h = 2
-  dot.alpha = 0.9
-  dot.hot = 0
-}
-
-/* ---------- Links: streams that end at each contact link ---------- */
-
-function links(i: number, s: Seeds, scene: Scene, t: number, dot: Dot) {
-  const { box, nodeBoxes } = scene
-  const node = nodeBoxes[i % Math.max(1, nodeBoxes.length)]
-  if (!node) return line(i, s, scene, dot)
-  const u = (s.a[i] + t * (0.03 + s.b[i] * 0.03)) % 1
-  const across = box.w > 1 && node.x > box.x + box.w * 0.5
-  const spread = (s.c[i] - 0.5) * 26 * (1 - u)
-  if (across) {
-    // Wide screens: from the middle of the stage across to each link.
-    const fromY = box.y + box.h / 2
-    dot.x = mix(box.x, node.x, u)
-    dot.y = mix(fromY, node.y, smooth(0.1, 0.85, u)) + spread
-  } else {
-    // Small screens: sweep in from the right, then down the gutter beside the links.
-    const bend = 0.4
-    const fromX = box.x + box.w
-    const midY = box.y + box.h * 0.4
-    if (u < bend) {
-      const k = u / bend
-      dot.x = mix(fromX, node.x, k)
-      dot.y = midY + spread * (1 - k)
-    } else {
-      dot.x = node.x
-      dot.y = mix(midY, node.y, (u - bend) / (1 - bend))
-    }
-  }
-  const arrived = u > 0.93
-  dot.w = dot.h = arrived ? 6 : 2 + s.d[i] * 1.5
-  if (arrived) {
-    dot.x = node.x
-    dot.y = node.y
-  }
-  dot.hot = arrived ? 1 : 0
-  dot.alpha = arrived ? 1 : smooth(0, 0.12, u) * (0.35 + s.d[i] * 0.45)
-}
-
 export function place(
   i: number,
   seeds: Seeds,
@@ -273,18 +141,6 @@ export function place(
   time: number,
   dot: Dot,
 ) {
-  switch (scene.kind) {
-    case 'noise':
-      return noise(i, seeds, scene, time, dot)
-    case 'frames':
-      return frames(i, seeds, scene, time, dot)
-    case 'waveform':
-      return waveform(i, scene, progress, time, dot)
-    case 'pipeline':
-      return pipeline(i, seeds, scene, progress, time, dot)
-    case 'line':
-      return line(i, seeds, scene, dot)
-    case 'links':
-      return links(i, seeds, scene, time, dot)
-  }
+  if (scene.kind === 'waveform') return waveform(i, scene, progress, time, dot)
+  return pipeline(i, seeds, scene, progress, time, dot)
 }

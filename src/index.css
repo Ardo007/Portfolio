@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Archivo with its width axis. Latin subset only, so one file is downloaded. */
+/* Latin subsets only, so one file is downloaded per family. Archivo is for reading, Anybody for display. */
 @font-face {
   font-family: 'Archivo Variable';
   font-style: normal;
@@ -10,41 +10,51 @@
   src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
 }
 
-@theme {
-  /* Palette. Yellow (signal) is reserved for things detected or clickable. */
-  --color-ink: #111a2b;
-  --color-ink-raised: #1a263b;
-  --color-stage: #0a0f1a;
-  --color-rule: #33435e;
-  --color-paper: #e9edf2;
-  --color-mist: #9fadc0;
-  --color-signal: #ffd400;
+@font-face {
+  font-family: 'Anybody Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  src: url('@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2') format('woff2');
+}
+
+@theme static {
+  /* Three colours, by how much of the page they cover:
+     night 60%, the background; chalk 30%, boxes, text and the name; amber 10%,
+     only things you can press or that are moving. Every other shade is chalk
+     mixed into night. Screenshots keep their own colours. */
+  --color-night: #000000;
+  --color-chalk: #e9e8e4;
+  --color-amber: #ffb938;
+  --color-raised: color-mix(in srgb, var(--color-chalk) 13%, var(--color-night));
+  --color-lit: color-mix(in srgb, var(--color-chalk) 20%, var(--color-night));
+  --color-line: color-mix(in srgb, var(--color-chalk) 34%, var(--color-night));
+  --color-soft: color-mix(in srgb, var(--color-chalk) 82%, var(--color-night));
 
   /* shadcn/ui names, mapped onto the palette */
-  --color-background: var(--color-ink);
-  --color-foreground: var(--color-paper);
-  --color-primary: var(--color-signal);
-  --color-primary-foreground: var(--color-ink);
-  --color-muted-foreground: var(--color-mist);
-  --color-border: var(--color-rule);
-  --color-ring: var(--color-signal);
+  --color-background: var(--color-night);
+  --color-foreground: var(--color-chalk);
+  --color-primary: var(--color-amber);
+  --color-primary-foreground: var(--color-night);
+  --color-muted-foreground: var(--color-soft);
+  --color-border: var(--color-line);
+  --color-ring: var(--color-amber);
 
   --font-sans: 'Archivo Variable', 'Arial', sans-serif;
+  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
 
-  --text-name: clamp(2.6rem, 9.4vw, 9rem);
-  --text-name--line-height: 0.9;
-  --text-title: clamp(2.1rem, 4.6vw, 4.25rem);
+  --text-title: clamp(2rem, 4.4vw, 3.25rem);
   --text-title--line-height: 1;
-  --text-heading: clamp(1.75rem, 2.6vw, 2.5rem);
-  --text-heading--line-height: 1.1;
-  --text-lede: clamp(1.25rem, 1.7vw, 1.6rem);
-  --text-lede--line-height: 1.35;
+  --text-heading: clamp(1.4rem, 2vw, 1.75rem);
+  --text-heading--line-height: 1.15;
 
-  --spacing-nav: 3.5rem;
-  --spacing-gutter: clamp(1.25rem, 5vw, 5rem);
-  --spacing-band: 34svh;
+  --spacing-gutter: clamp(1rem, 3vw, 2.25rem);
 
-  --radius-control: 3px;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-control: 0.5rem;
+  --radius-frame: 1rem;
 
   --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   @keyframes sheet-in {
@@ -54,16 +64,46 @@
   }
 }
 
-@utility wide {
-  font-stretch: 125%;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+/* The box around each section, with the stars very faint behind it. */
+@utility panel {
+  border-radius: var(--radius-frame);
+  background: color-mix(in srgb, var(--color-raised) 92%, transparent);
+}
+
+/* Grows a little and lights up under the mouse. Any picture inside marked
+   data-zoom grows slightly more, within its own frame. */
+@utility zoom {
+  @media (hover: hover) {
+    transition:
+      scale 700ms var(--ease-settle),
+      background-color 300ms;
+    & [data-zoom] {
+      transition: scale 1200ms var(--ease-settle);
+    }
+    &:hover {
+      background-color: var(--color-lit);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:hover {
+        scale: var(--zoom, 1.012);
+      }
+      &:hover [data-zoom] {
+        scale: 1.04;
+      }
+    }
+  }
 }
 
 @layer base {
   html {
-    scroll-padding-top: var(--spacing-nav);
-    background: var(--color-ink);
+    scroll-padding-top: 1rem;
+    background: var(--color-night);
     color-scheme: dark;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -72,14 +112,18 @@
     }
   }
   body {
-    @apply bg-ink font-sans text-paper antialiased;
+    @apply font-sans text-chalk antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-signal);
-    outline-offset: 4px;
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+  /* Sections take focus after a jump to them, but are not controls. */
+  section[tabindex='-1']:focus-visible {
+    outline: none;
   }
   ::selection {
-    background: var(--color-signal);
-    color: var(--color-ink);
+    background: var(--color-amber);
+    color: var(--color-night);
   }
 }

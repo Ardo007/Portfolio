@@ -8,11 +8,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-paper',
-        outline: 'border border-mist text-foreground hover:border-primary hover:text-primary',
-        ghost: 'text-foreground hover:text-primary',
+        default: 'border border-amber bg-primary text-primary-foreground hover:bg-background hover:text-amber',
+        outline: 'border border-current text-foreground hover:bg-foreground hover:text-background',
+        ghost: 'text-foreground hover:bg-foreground/15',
       },
-      size: { default: 'h-12 px-6', icon: 'size-11' },
+      size: { default: 'h-11 px-5', icon: 'size-11' },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },
