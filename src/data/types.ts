@@ -41,9 +41,8 @@ export interface Award {
 }
 
 export interface ContactLink {
-  label: string
+  /** Leave out when the text says it all. */
+  label?: string
   text: string
   href: string
-  /** When set, a copy button is shown that copies this value. */
-  copy?: string
 }

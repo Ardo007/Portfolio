@@ -16,11 +16,5 @@ export const resumeUrl = `${import.meta.env.BASE_URL}${profile.resumeFile}`
 
 export const contactLinks: ContactLink[] = [
   { label: 'GitHub', text: 'Ardo007', href: 'https://github.com/Ardo007' },
-  {
-    label: 'Email',
-    text: 'ardashes007@outlook.com',
-    href: 'mailto:ardashes007@outlook.com',
-    copy: 'ardashes007@outlook.com',
-  },
-  { label: 'LinkedIn', text: 'ardashes007', href: 'https://www.linkedin.com/in/ardashes007/' },
+  { text: 'Message me on LinkedIn', href: 'https://www.linkedin.com/in/ardashes007/' },
 ]
